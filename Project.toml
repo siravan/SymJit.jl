@@ -1,24 +1,39 @@
 name = "SymJit"
 uuid = "04588a2d-d8a6-4b7e-8fea-48e77ed265f7"
-version = "0.4.3"
+version = "0.5.0"
 authors = ["Shahriar Iravanian <siravan@svtsim.com>"]
 
 [deps]
+Downloads = "f43a241f-c20a-4ad4-852c-f6b1247861c6"
 IfElse = "615f187c-cbe4-4ef1-ba3b-2fcf58d6d173"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
-Mmap = "a63ad114-7e13-5084-954f-fe012c677804"
+Libdl = "8f399da3-3557-5675-b5ff-fb832c97cbdb"
 ModelingToolkit = "961ee093-0014-501f-94e3-6117800e7a78"
 ModelingToolkitBase = "7771a370-6774-4173-bd38-47e70ca0b839"
-Pkg = "44cfe95a-1eb2-52ea-b672-e2afdf69b78f"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+Scratch = "6c6a2e73-6563-6170-7368-637461726353"
 SymbolicUtils = "d1185830-fcd6-423d-90d6-eec64667417b"
 Symbolics = "0c5d862f-8b57-4792-8d23-62f2024744c7"
+p7zip_jll = "3f19e933-33d8-53b3-aaab-bd5110c3b7a0"
 
 [compat]
+Downloads = "1"
 IfElse = ">= 0.1"
 JSON = ">= 0.1"
-Mmap = "1"
+Libdl = "1"
 ModelingToolkit = "11"
 ModelingToolkitBase = "1.23.0"
-Pkg = "1"
+SHA = "0.7, 1"
+Scratch = "1"
 SymbolicUtils = "4.20"
 Symbolics = "7.15"
+p7zip_jll = "16, 17"
+OrdinaryDiffEq = "6, 7"
+Test = "1"
+
+[extras]
+OrdinaryDiffEq = "1dea7af3-3e70-54e6-95c3-0bf5283fa5ed"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["OrdinaryDiffEq", "Test"]

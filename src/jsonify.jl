@@ -161,9 +161,11 @@ function dictify_ode(states::Vector{Num}, eqs::Vector{Num}, t; params=[], trim=f
     d = Dict()
     D = Differential(t)
 
-    d["iv"] = var_dict(t, 0.0, stringify)
+    # as symjit's Python model_ode: the independent variable is the first state (t has no slot of its own
+    # in the C API since symjit 2.2x; Func{OdeFunc} writes states = [t; u])
+    d["iv"] = var_dict("\$_", 0.0, stringify)
     d["params"] = [var_dict(v, 0.0, stringify) for v in params]
-    d["states"] = [var_dict(v, 0.0, stringify) for v in states]
+    d["states"] = [var_dict(v, 0.0, stringify) for v in [t; states]]
     d["algs"] = []
     d["odes"] = balance([equation(D(lhs), rhs, stringify) for (lhs, rhs) in zip(states, eqs)])
     d["obs"] = []
@@ -176,10 +178,11 @@ function dictify_ode(sys::System; trim=false)
 
     d = Dict()
 
-    d["iv"] = var_dict(ModelingToolkit.get_iv(sys), 0.0, stringify)
+    iv = ModelingToolkit.get_iv(sys)
+    d["iv"] = var_dict("\$_", 0.0, stringify)
     d["params"] =
         unique([var_dict(v, 0.0, stringify) for v in ModelingToolkit.parameters(sys)])
-    d["states"] = [var_dict(v, 0.0, stringify) for v in ModelingToolkit.unknowns(sys)]
+    d["states"] = [var_dict(v, 0.0, stringify) for v in [iv; ModelingToolkit.unknowns(sys)]]
     d["algs"] = balance([equation(eq, stringify) for eq in ModelingToolkit.get_alg_eqs(sys)])
     d["odes"] = balance([equation(eq, stringify) for eq in ModelingToolkit.get_diff_eqs(sys)])
     d["obs"] = balance([equation(eq, stringify) for eq in ModelingToolkit.observed(sys)])

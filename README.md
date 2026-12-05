@@ -12,10 +12,39 @@ The Rust backend generates AVX-compatible code by default for x86-64/AMD64 proce
 
 ```julia
 using Pkg
-Pkg.install("https://github.com/siravan/SymJit.jl")
+Pkg.add(url = "https://github.com/siravan/SymJit.jl")
 ```
 
 Its main depenendencies are the Julia Computer Algebra System (CAS) infrastrusture, i.e., *SymbolicUtils* and *Symbolics*, plus the higher-level modeling language *ModelingToolkit* that provides the link to various solvers.
+
+## The symjit library
+
+The compiler itself is symjit's Rust library, the same one the Python package uses. *SymJit.jl* takes it from
+symjit's wheels on [PyPI](https://pypi.org/project/symjit/), so it follows symjit's releases: on first use it
+downloads the wheel for this machine (Linux x86-64/aarch64, macOS x86-64/arm64, Windows x86-64), checks its
+sha256 against PyPI, extracts the library into a scratch space and loads it. Later sessions load the cached
+library without network access. Python is not needed.
+
+```julia
+SymJit.library_info()   # (path = ".../symjit-libraries/2.29.4/libsymjit.so", version = v"2.29.4")
+SymJit.update()         # download the newest supported symjit (used after restarting Julia)
+SymJit.clean()          # delete cached versions except the newest
+```
+
+The supported versions are `SymJit.MIN_VERSION ≤ v < SymJit.MAX_VERSION` (currently 2.29 ≤ v < 3.0), the
+releases with the C API this package calls. Two environment variables, read before the first compilation,
+choose another library:
+
+* `SYMJIT_VERSION`: a version from PyPI, e.g. `ENV["SYMJIT_VERSION"] = "2.29.3"` (downloaded if not cached).
+* `SYMJIT_LIB`: the path of a library file, e.g. a local `cargo build --release` of symjit
+  (`target/release/libsymjit.so`) or the library inside an installed Python package (`site-packages/symjit/_lib*.so`).
+
+## Models written by symjit's Python package
+
+`compile_json(text; kind = :ode | :jac | :func)` compiles a model given in symjit's model JSON, the input of the
+C API's `compile`, as written by the Python package's `symjit.structure.model_ode`, `model_jac` and `model`
+(`json.dumps(...)`). This is how models lowered in Python (e.g. cardiac models from ION) are solved with
+DifferentialEquations without a Symbolics translation.
 
 # Tutorial
 
