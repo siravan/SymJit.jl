@@ -2,11 +2,11 @@ module SymJit
 
 using SymbolicUtils
 using Symbolics
+using JSON
 
-export compile_func, compile_ode, compile_jac
+export compile_func, compile_ode, compile_jac, compile_json
 
-include("artifacts.jl")
-include("memory.jl")
+include("library.jl")
 include("jsonify.jl")
 include("inspector.jl")
 include("matrix.jl")
